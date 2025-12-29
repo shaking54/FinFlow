@@ -1,0 +1,24 @@
+FROM apache/superset:latest
+
+USER root
+
+# Install system dependencies for psycopg2 and pip
+RUN apt-get update && \
+    apt-get install -y --no-install-recommends \
+    build-essential \
+    libpq-dev \
+    python3-pip \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install psycopg2-binary - try multiple Python paths
+RUN python3 -m ensurepip --upgrade || true && \
+    python3 -m pip install --no-cache-dir psycopg2-binary==2.9.9 || \
+    /usr/bin/python3 -m pip install --no-cache-dir psycopg2-binary==2.9.9 || \
+    pip3 install --no-cache-dir psycopg2-binary==2.9.9
+
+USER superset
+
+# Set working directory
+WORKDIR /app
+

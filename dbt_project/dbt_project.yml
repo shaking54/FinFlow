@@ -1,0 +1,66 @@
+name: 'financial_cdc_pipeline'
+version: '1.0.0'
+config-version: 2
+
+# This setting configures which "profile" dbt uses for this project.
+profile: 'financial_cdc'
+
+# These configurations specify where dbt should look for different types of files.
+model-paths: ["models"]
+analysis-paths: ["analyses"]
+test-paths: ["tests"]
+seed-paths: ["seeds"]
+macro-paths: ["macros"]
+snapshot-paths: ["snapshots"]
+
+target-path: "target"
+clean-targets:
+  - "target"
+  - "dbt_packages"
+
+# Configuring models
+models:
+  financial_cdc_pipeline:
+    # Staging models configuration
+    staging:
+      +materialized: view
+      +tags: ["staging"]
+    
+    # Marts (dimensional) models configuration
+    marts:
+      +materialized: table
+      +tags: ["marts"]
+      
+      # Fact tables
+      fact:
+        +materialized: incremental
+        +unique_key: transaction_id
+        +on_schema_change: "append_new_columns"
+        +tags: ["fact"]
+      
+      # Dimension tables
+      dim:
+        +materialized: table
+        +tags: ["dimension"]
+    
+    # Analytics models configuration
+    analytics:
+      +materialized: table
+      +tags: ["analytics", "reporting"]
+
+# Seed configurations
+seeds:
+  financial_cdc_pipeline:
+
+# Test configurations
+tests:
+  financial_cdc_pipeline:
+    +store_failures: true
+
+vars:
+  # Date range for incremental models
+  start_date: '2020-01-01'
+  
+  # SCD Type 2 configuration
+  scd_type_2_enabled: true
+

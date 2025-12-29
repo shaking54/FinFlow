@@ -1,0 +1,26 @@
+oltp:
+  host: localhost
+  port: 5432
+  database: finance
+  schema: oltp
+  user: postgres
+  password: postgres
+
+olap:
+  host: localhost
+  port: 5432
+  database: finance
+  schema: olap
+  user: postgres
+  password: postgres
+
+kafka:
+  bootstrap_servers: localhost:9092
+  consumer_group: financial-cdc-consumer
+  auto_offset_reset: earliest
+  enable_auto_commit: false
+  
+debezium:
+  host: localhost
+  port: 8083
+

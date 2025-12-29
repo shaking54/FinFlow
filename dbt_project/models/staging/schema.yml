@@ -1,0 +1,97 @@
+version: 2
+
+sources:
+  - name: olap
+    schema: olap
+    description: OLAP staging tables populated by Kafka consumer
+    tables:
+      - name: stg_customers
+        description: Staging table for customer CDC events
+      - name: stg_accounts
+        description: Staging table for account CDC events
+      - name: stg_merchants
+        description: Staging table for merchant CDC events
+      - name: stg_transactions
+        description: Staging table for transaction CDC events
+
+models:
+  - name: stg_customers_deduped
+    description: Deduplicated customer data from CDC events
+    columns:
+      - name: customer_id
+        description: Unique customer identifier
+        tests:
+          - not_null
+          - unique
+      - name: email
+        description: Customer email address
+        tests:
+          - not_null
+          - unique
+      - name: name
+        description: Customer full name
+        tests:
+          - not_null
+
+  - name: stg_accounts_deduped
+    description: Deduplicated account data from CDC events
+    columns:
+      - name: account_id
+        description: Unique account identifier
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: Reference to customer
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_customers_deduped')
+              field: customer_id
+
+  - name: stg_merchants_deduped
+    description: Deduplicated merchant data from CDC events
+    columns:
+      - name: merchant_id
+        description: Unique merchant identifier
+        tests:
+          - not_null
+          - unique
+      - name: name
+        description: Merchant name
+        tests:
+          - not_null
+
+  - name: stg_transactions_deduped
+    description: Deduplicated transaction data from CDC events
+    columns:
+      - name: transaction_id
+        description: Unique transaction identifier
+        tests:
+          - not_null
+          - unique
+      - name: account_id
+        description: Reference to account
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_accounts_deduped')
+              field: account_id
+      - name: merchant_id
+        description: Reference to merchant
+        tests:
+          - not_null
+          - relationships:
+              to: ref('stg_merchants_deduped')
+              field: merchant_id
+      - name: transaction_type
+        description: Type of transaction
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Credit', 'Debit']
+      - name: amount
+        description: Transaction amount
+        tests:
+          - not_null
+

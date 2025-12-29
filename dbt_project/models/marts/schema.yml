@@ -1,0 +1,114 @@
+version: 2
+
+models:
+  # Dimension Models
+  - name: dim_customers
+    description: Customer dimension with SCD Type 2 for tracking historical changes
+    columns:
+      - name: customer_key
+        description: Surrogate key for customer dimension
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: Natural key for customer
+        tests:
+          - not_null
+      - name: is_current
+        description: Flag indicating if this is the current version
+        tests:
+          - not_null
+
+  - name: dim_merchants
+    description: Merchant dimension table
+    columns:
+      - name: merchant_key
+        description: Surrogate key for merchant dimension
+        tests:
+          - not_null
+          - unique
+      - name: merchant_id
+        description: Natural key for merchant
+        tests:
+          - not_null
+          - unique
+
+  - name: dim_accounts
+    description: Account dimension table
+    columns:
+      - name: account_key
+        description: Surrogate key for account dimension
+        tests:
+          - not_null
+          - unique
+      - name: account_id
+        description: Natural key for account
+        tests:
+          - not_null
+          - unique
+      - name: customer_id
+        description: Reference to customer
+        tests:
+          - not_null
+
+  - name: dim_time
+    description: Time dimension for date-based analysis
+    columns:
+      - name: time_key
+        description: Surrogate key for time dimension
+        tests:
+          - not_null
+          - unique
+      - name: date_value
+        description: Actual date value
+        tests:
+          - not_null
+          - unique
+
+  # Fact Models
+  - name: fact_transactions
+    description: Fact table containing all financial transactions
+    columns:
+      - name: transaction_key
+        description: Surrogate key for fact table
+        tests:
+          - not_null
+          - unique
+      - name: transaction_id
+        description: Natural key for transaction
+        tests:
+          - not_null
+          - unique
+      - name: account_key
+        description: Foreign key to account dimension
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_accounts')
+              field: account_key
+      - name: merchant_key
+        description: Foreign key to merchant dimension
+        tests:
+          - not_null
+          - relationships:
+              to: ref('dim_merchants')
+              field: merchant_key
+      - name: customer_key
+        description: Foreign key to customer dimension
+        tests:
+          - not_null
+      - name: time_key
+        description: Foreign key to time dimension
+        tests:
+          - not_null
+      - name: amount
+        description: Transaction amount
+        tests:
+          - not_null
+      - name: transaction_type
+        description: Type of transaction
+        tests:
+          - not_null
+          - accepted_values:
+              values: ['Credit', 'Debit']
+

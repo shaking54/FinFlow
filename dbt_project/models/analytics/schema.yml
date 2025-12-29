@@ -1,0 +1,54 @@
+version: 2
+
+models:
+  - name: daily_transaction_summary
+    description: Daily aggregated transaction metrics for reporting
+    columns:
+      - name: summary_date
+        description: Date of the summary
+        tests:
+          - not_null
+          - unique
+      - name: total_transactions
+        description: Total number of transactions
+        tests:
+          - not_null
+      - name: total_amount
+        description: Total transaction amount
+        tests:
+          - not_null
+
+  - name: customer_spending_metrics
+    description: Customer-level spending metrics and behavior analysis
+    columns:
+      - name: customer_id
+        description: Unique customer identifier
+        tests:
+          - not_null
+          - unique
+      - name: total_spent
+        description: Total amount spent by customer
+        tests:
+          - not_null
+      - name: total_transactions
+        description: Total number of transactions by customer
+        tests:
+          - not_null
+
+  - name: merchant_performance
+    description: Merchant-level performance metrics
+    columns:
+      - name: merchant_id
+        description: Unique merchant identifier
+        tests:
+          - not_null
+          - unique
+      - name: total_revenue
+        description: Total revenue generated
+        tests:
+          - not_null
+      - name: total_transactions
+        description: Total number of transactions
+        tests:
+          - not_null
+
